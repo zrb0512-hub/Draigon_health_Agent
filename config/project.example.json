@@ -1,0 +1,26 @@
+{
+  "project_name": "health-data-agent",
+  "timezone": "Asia/Shanghai",
+  "paths": {
+    "raw_dir": "./data/raw",
+    "daily_dir": "./data/daily",
+    "obsidian_daily_dir": "./vault/daily-logs",
+    "obsidian_dashboard": "./vault/00_health_dashboard.md",
+    "weekly_review_dir": "./vault/weekly-reviews"
+  },
+  "fitbit": {
+    "token_file": "~/.config/health-data-agent/fitbit.json",
+    "user_id": "-"
+  },
+  "targets": {
+    "steps": 8000,
+    "water_ml": 2500,
+    "sleep_min": 420,
+    "strength_sessions_per_week": 3,
+    "sa_meal_share": 0.8
+  },
+  "body_goal": {
+    "baseline_weight_kg": null,
+    "target_weight_kg": null
+  }
+}

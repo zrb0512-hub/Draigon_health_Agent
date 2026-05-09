@@ -1,0 +1,40 @@
+{
+  "date": "2099-01-01",
+  "body": {
+    "weight_kg": 70.0,
+    "body_fat_pct": 20.0,
+    "skeletal_muscle_kg": 30.0,
+    "visceral_fat_level": 8
+  },
+  "activity": {
+    "steps": 9000,
+    "active_minutes": 80,
+    "total_calories": 2400,
+    "resting_hr": 60,
+    "source": "fitbit",
+    "logged_activities": [
+      {"type": "Walk", "name": "Example walk", "duration_min": 30, "calories": 120, "steps": 3500}
+    ]
+  },
+  "sleep": {
+    "duration_min": 450,
+    "efficiency_pct": 90,
+    "deep_min": 80,
+    "light_min": 250,
+    "rem_min": 90,
+    "wake_min": 30,
+    "source": "fitbit"
+  },
+  "water": {
+    "total_ml": 2500,
+    "entries": [
+      {"time": "09:00", "amount_ml": 500, "type": "water"}
+    ]
+  },
+  "meals": {
+    "breakfast": {"rating": "A", "summary": "example balanced breakfast"},
+    "lunch": {"rating": "S", "summary": "example protein and vegetables"},
+    "dinner": {"rating": "B", "summary": "example dinner"}
+  },
+  "notes": "Fictional example only. Do not commit real records."
+}

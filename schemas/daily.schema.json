@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Daily Personal Health Record",
+  "type": "object",
+  "required": ["date", "activity", "sleep", "water", "meals", "body"],
+  "properties": {
+    "date": {"type": "string", "format": "date"},
+    "body": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "weight_kg": {"type": ["number", "null"]},
+        "body_fat_pct": {"type": ["number", "null"]},
+        "skeletal_muscle_kg": {"type": ["number", "null"]},
+        "visceral_fat_level": {"type": ["number", "null"]}
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "steps": {"type": ["number", "null"]},
+        "active_minutes": {"type": ["number", "null"]},
+        "total_calories": {"type": ["number", "null"]},
+        "resting_hr": {"type": ["number", "null"]},
+        "logged_activities": {"type": "array"},
+        "source": {"type": ["string", "null"]}
+      }
+    },
+    "sleep": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "duration_min": {"type": ["number", "null"]},
+        "efficiency_pct": {"type": ["number", "null"]},
+        "deep_min": {"type": ["number", "null"]},
+        "light_min": {"type": ["number", "null"]},
+        "rem_min": {"type": ["number", "null"]},
+        "wake_min": {"type": ["number", "null"]},
+        "source": {"type": ["string", "null"]}
+      }
+    },
+    "water": {
+      "type": "object",
+      "properties": {
+        "total_ml": {"type": ["number", "null"]},
+        "entries": {"type": "array"}
+      },
+      "additionalProperties": true
+    },
+    "meals": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "notes": {"type": ["string", "null"]}
+  },
+  "additionalProperties": true
+}

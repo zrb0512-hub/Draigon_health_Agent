@@ -1,0 +1,30 @@
+# Secrets / credentials
+.env
+*.env
+config/project.json
+config/fitbit.json
+fitbit-token.json
+*token*.json
+*secret*.json
+
+# Personal health data
+health-data/
+data/
+raw/
+daily/
+daily-logs/
+weekly-reviews/
+*.bak
+.backup/
+.mirror/
+
+# Obsidian private state
+.obsidian/workspace*.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+
+# Runtime / dependencies
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

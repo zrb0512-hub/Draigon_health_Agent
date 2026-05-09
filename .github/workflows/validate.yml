@@ -1,0 +1,17 @@
+name: validate-public-package
+on:
+  push:
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate no obvious secrets or personal data
+        run: python3 scripts/validate-public-package.py .
+      - name: Check Python scripts compile
+        run: python3 -m py_compile scripts/*.py
+      - name: Check shell syntax
+        run: bash -n scripts/fitbit-cli scripts/fitbit-core.sh
+      - name: Check node syntax
+        run: node --check scripts/sync-obsidian.js
