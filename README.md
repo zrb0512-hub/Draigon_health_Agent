@@ -1,79 +1,190 @@
-# Personal Health Data Agent Blueprint
+# Draigon Health Agent
 
-一个可公开的个人健康数据自动化方案蓝图，抽象自本地 Fitbit → daily JSON → Obsidian 看板 → 周复盘/分析 工作流。
+A privacy-first personal health data agent blueprint for building a Fitbit → daily JSON → Obsidian dashboard → weekly analysis workflow.
 
-本仓库只包含工具、模板、schema、Skill 和文档，不包含任何个人健康数据、原始 Fitbit 导出、OAuth token、真实体重/饮食/睡眠记录或私有路径。
+This repository is the public, data-free version of a real personal health automation system. It contains only reusable tooling, schemas, templates, docs, and an Agent Skill. It does not contain personal health records, Fitbit raw exports, OAuth tokens, private Obsidian notes, or real body/meal/sleep data.
 
-## 能做什么
+## What this project provides
 
-- Fitbit 数据拉取：活动、步数、消耗、静息心率、睡眠、训练记录。
-- Daily JSON 事实源：把 API 数据和手动记录合并到每天一个结构化 JSON。
-- 手动字段保护：饮食、饮水、体重/体脂、备注不会被 Fitbit 同步覆盖。
-- Obsidian 看板：从 daily JSON 生成每日 Markdown 和总览看板。
-- 趋势分析：生成周复盘，关注 7/14 天体重、步数、饮水、睡眠、力量训练和饮食评级趋势。
-- Agent Skill 化：提供一个可安装/复制到 Agent 技能系统的健康数据维护 Skill。
-- GitHub 安全边界：默认 .gitignore 排除 data、raw、tokens、backups、Obsidian 私有缓存。
+- Fitbit sync pipeline
+  - Fetch activity, steps, calories, resting heart rate, workouts, and sleep.
+  - Validate Fitbit token and refresh it only when needed.
+  - Store raw API responses locally outside Git.
 
-## 项目结构
+- Daily JSON source of truth
+  - One structured JSON record per day.
+  - Fitbit/API-owned fields are separated from manual fields.
+  - Manual body, meals, water, and notes are preserved during API sync.
+
+- Obsidian dashboard generation
+  - Generate daily Markdown health logs from daily JSON.
+  - Generate a dashboard table and 7-day trend summary.
+  - Use Obsidian wikilinks for date-level navigation.
+
+- Weekly review and analysis
+  - Calculate 7-day averages for weight, body fat, muscle, steps, sleep, and water.
+  - Count strength training sessions.
+  - Track meal quality with S+, S, A, B, C ratings.
+  - Report missing data and next actions.
+
+- Agent Skill
+  - A reusable `health-data-agent` Skill for AI agents maintaining this workflow.
+  - Includes sync rules, data safety boundaries, and verification checklist.
+
+- GitHub-safe release boundary
+  - `.gitignore` excludes raw data, daily records, generated private dashboards, backups, mirrors, and secrets.
+  - CI validates that the public package does not contain obvious secrets or personal data paths.
+
+## Repository layout
 
 ```text
 .
-├── config/project.example.json          # 非敏感配置模板
-├── docs/                                # 架构、隐私、Fitbit 设置说明
-├── schemas/daily.schema.json            # daily JSON schema
+├── config/
+│   └── project.example.json          # Non-secret config template
+├── docs/
+│   ├── ARCHITECTURE.md               # Data flow and field ownership
+│   ├── FITBIT_SETUP.md               # Fitbit token setup notes
+│   └── PRIVACY.md                    # What can/cannot be published
+├── schemas/
+│   └── daily.schema.json             # Daily health record schema
 ├── scripts/
-│   ├── fitbit-cli                       # 拉取 Fitbit raw JSON
-│   ├── fitbit-core.sh                   # Fitbit token 刷新/请求逻辑
-│   ├── fitbit-sync-daily.py             # raw JSON → daily JSON，保护手动字段
-│   ├── sync-obsidian.js                 # daily JSON → Obsidian Markdown/看板
-│   ├── generate-weekly-review.py        # 周复盘分析
-│   └── validate-public-package.py       # 发布前隐私扫描/脚本校验
-├── skills/health-data-agent/SKILL.md    # Agent Skill
-└── templates/                           # 示例 daily JSON 和 Obsidian 模板
+│   ├── fitbit-cli                    # Fetch Fitbit raw JSON
+│   ├── fitbit-core.sh                # Fitbit token/API helpers
+│   ├── fitbit-sync-daily.py          # Raw Fitbit JSON → daily JSON
+│   ├── sync-obsidian.js              # Daily JSON → Obsidian Markdown/dashboard
+│   ├── generate-weekly-review.py     # Weekly trend review
+│   └── validate-public-package.py    # Pre-publish privacy check
+├── skills/
+│   └── health-data-agent/SKILL.md    # AI agent skill
+└── templates/
+    ├── daily.example.json            # Fictional example only
+    └── obsidian-daily-template.md
 ```
 
-## 快速开始
-
-```bash
-cp config/project.example.json config/project.json
-# 编辑 config/project.json，填入你的本地 data/vault 路径。不要提交这个文件。
-
-# Fitbit OAuth token 建议放在本机私有位置，例如：
-# ~/.config/health-data-agent/fitbit.json
-# 参考 docs/FITBIT_SETUP.md
-
-# 拉取今天 Fitbit raw 数据
-bash scripts/fitbit-cli today --config config/project.json
-
-# 合并到 daily JSON
-python3 scripts/fitbit-sync-daily.py today --config config/project.json
-
-# 生成 Obsidian 看板和每日 Markdown
-node scripts/sync-obsidian.js --config config/project.json
-
-# 生成上周复盘
-python3 scripts/generate-weekly-review.py --config config/project.json --mode previous
-```
-
-## 数据流
+## Data flow
 
 ```text
 Fitbit API
   ↓ scripts/fitbit-cli
-raw/<YYYY-MM-DD>.json
-  ↓ scripts/fitbit-sync-daily.py   # 只更新 API owned fields
-health-data/daily/<YYYY-MM-DD>.json
+local raw/<YYYY-MM-DD>.json
+  ↓ scripts/fitbit-sync-daily.py
+local daily/<YYYY-MM-DD>.json
   ↓ scripts/sync-obsidian.js
 Obsidian daily logs + dashboard
   ↓ scripts/generate-weekly-review.py
-weekly-reviews/<YYYY-Www>.md
+weekly review Markdown
 ```
 
-## 隐私原则
+The daily JSON layer is the source of truth. Raw Fitbit responses and Obsidian Markdown are regenerable layers.
 
-- raw Fitbit JSON、daily JSON、Obsidian 生成结果默认不提交。
-- GitHub 仓库只放代码、schema、模板和说明。
-- token、client_secret、真实 user_id 只放本机私有配置。
-- 示例数据使用虚构日期和虚构数值。
+## Quick start
 
-详见 `docs/PRIVACY.md`。
+```bash
+cp config/project.example.json config/project.json
+```
+
+Edit `config/project.json` for your local paths. Do not commit it.
+
+Create a private Fitbit token file, for example:
+
+```text
+~/.config/health-data-agent/fitbit.json
+```
+
+See `docs/FITBIT_SETUP.md` for token structure and Fitbit app setup.
+
+Then run:
+
+```bash
+# 1. Fetch Fitbit raw data for today
+bash scripts/fitbit-cli today --config config/project.json
+
+# 2. Merge Fitbit API fields into daily JSON
+python3 scripts/fitbit-sync-daily.py today --config config/project.json
+
+# 3. Generate Obsidian daily notes and dashboard
+node scripts/sync-obsidian.js --config config/project.json
+
+# 4. Generate current week review
+python3 scripts/generate-weekly-review.py --config config/project.json --mode current
+```
+
+## Field ownership model
+
+API-owned fields can be overwritten by sync:
+
+- `activity.steps`
+- `activity.active_minutes`
+- `activity.total_calories`
+- `activity.resting_hr`
+- `activity.logged_activities`
+- `sleep.*`
+
+Manual-owned fields must be preserved:
+
+- `body.*`
+- `meals.*`
+- `water.*`
+- `notes`
+
+This is the most important safety rule in the project.
+
+## Privacy model
+
+Safe to publish:
+
+- scripts
+- docs
+- schema
+- templates with fictional values
+- Agent Skill
+- CI validation workflow
+
+Do not publish:
+
+- Fitbit raw JSON
+- real daily JSON
+- real Obsidian daily logs/dashboard/weekly reviews
+- access tokens or refresh tokens
+- client secrets
+- real user IDs
+- real body, meal, sleep, workout, or health notes
+
+Run before publishing:
+
+```bash
+python3 scripts/validate-public-package.py .
+```
+
+## Validation
+
+Local checks:
+
+```bash
+python3 scripts/validate-public-package.py .
+python3 -m py_compile scripts/*.py
+bash -n scripts/fitbit-cli scripts/fitbit-core.sh
+node --check scripts/sync-obsidian.js
+```
+
+GitHub Actions runs the same public package validation on push and pull request.
+
+## Using the Agent Skill
+
+Copy or install:
+
+```text
+skills/health-data-agent/SKILL.md
+```
+
+The Skill teaches an AI agent to:
+
+- keep daily JSON as the source of truth
+- preserve manual fields during Fitbit sync
+- regenerate Obsidian views from source data
+- create weekly reviews from daily records
+- avoid leaking personal health data
+
+## License
+
+MIT
